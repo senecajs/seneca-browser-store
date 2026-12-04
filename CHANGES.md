@@ -16,8 +16,12 @@ git history.
   `list`, `remove`) are accepted as before. `BrowserStore.defaults` is
   therefore a function of `{ valid }`, no longer an object.
 * `package.json` `exports` names the types.
-* Tests now run (`npm test` was `echo test`): `@hapi/lab` 26 with
-  `@seneca/entity` 29. The test backend answers the message format the
-  plugin has sent since 0.0.6 (`aim:req,on:entity,<cmd>:entity`, reply
-  `{ ok, item }` or `{ ok, list }`).
+* Tests now run (`npm test` was `echo test`), with `@seneca/entity` 29.
+  The test backend answers the message format the plugin has sent since
+  0.0.6 (`aim:req,on:entity,<cmd>:entity`, reply `{ ok, item }` or
+  `{ ok, list }`).
+* Tests run on the Node.js test runner (`node --test`) with
+  `node:assert/strict`. `@hapi/lab` and `@hapi/code` are removed from
+  the development dependencies. The 3 tests are the same. The
+  repository has an `.nvmrc` that selects Node.js 24.
 * `dist/` rebuilt.
