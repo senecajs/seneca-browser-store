@@ -57,6 +57,16 @@ npm install seneca@^4 @seneca/entity @seneca/browser-store
 
 ## Test
 
+```sh
+npm install
+npm run build
+npm test
+```
+
+`npm test` runs `test/browser-store.test.js` on the Node.js test runner
+(`node --test`) with `node:assert/strict`. The tests load the built
+files in `dist/`, so run `npm run build` after a change to `src/`. They
+need Node.js 24 or later (`.nvmrc` selects 24).
 
 ## License
 Copyright (c) 2023, Richard Rodger and other contributors.

@@ -5,14 +5,11 @@
 
 'use strict'
 
+const Assert = require('node:assert/strict')
+const { describe, it } = require('node:test')
+
 const Seneca = require('seneca')
 const BrowserStore = require('..')
-
-const Lab = require('@hapi/lab')
-const Code = require('@hapi/code')
-const { expect } = Code
-const lab = (exports.lab = Lab.script())
-const { describe, it } = lab
 
 describe('browser-store tests', function () {
   it('happy', async function () {
@@ -23,26 +20,26 @@ describe('browser-store tests', function () {
     await seneca.entity('foo').save$({ id: 2, x: 2 })
 
     let out = await seneca.entity('browser/-/foo').list$()
-    expect(out.length).equals(2)
-    expect(out[0]).includes({ id: 1, x: 1 })
-    expect(out[1]).includes({ id: 2, x: 2 })
+    Assert.equal(out.length, 2)
+    Assert.partialDeepStrictEqual(out[0], { id: 1, x: 1 })
+    Assert.partialDeepStrictEqual(out[1], { id: 2, x: 2 })
 
     let foo3 = await seneca.entity('browser/-/foo').save$({ id: 3, x: 3 })
-    expect(foo3).includes({ id: 3, x: 3 })
+    Assert.partialDeepStrictEqual(foo3, { id: 3, x: 3 })
 
     out = await seneca.entity('browser/-/foo').load$(3)
-    expect(out).includes({ id: 3, x: 3 })
+    Assert.partialDeepStrictEqual(out, { id: 3, x: 3 })
 
     out = await seneca.entity('browser/-/foo').remove$(1)
-    expect(out).includes({ id: 1, x: 1 })
+    Assert.partialDeepStrictEqual(out, { id: 1, x: 1 })
 
     out = await seneca.entity('browser/-/foo').list$()
-    expect(out.length).equals(2)
-    expect(out[0]).includes({ id: 2, x: 2 })
-    expect(out[1]).includes({ id: 3, x: 3 })
+    Assert.equal(out.length, 2)
+    Assert.partialDeepStrictEqual(out[0], { id: 2, x: 2 })
+    Assert.partialDeepStrictEqual(out[1], { id: 3, x: 3 })
 
     let msglog = seneca.export('BrowserStore/msglog')
-    expect(msglog.length).equal(0)
+    Assert.equal(msglog.length, 0)
   })
 
   it('handleResponse per command', async function () {
@@ -62,10 +59,10 @@ describe('browser-store tests', function () {
     await seneca.entity('foo').save$({ id: 1, x: 1 })
 
     let out = await seneca.entity('browser/-/foo').remove$(1)
-    expect(out).equals(null)
+    Assert.equal(out, null)
 
     out = await seneca.entity('browser/-/foo').list$()
-    expect(out.length).equals(0)
+    Assert.equal(out.length, 0)
   })
 
   it('msglog', async function () {
@@ -82,18 +79,19 @@ describe('browser-store tests', function () {
     await seneca.entity('browser/-/foo').list$()
 
     let msglog = seneca.export('BrowserStore/msglog')
-    expect(
+    Assert.equal(
       JSON.stringify(
         msglog.map((x) => ({ msg: x.msg, apimsg: x.apimsg, res: x.res })),
       )
         .replace(/\"/g, '')
         .replace(/{msg/g, '\n{msg'),
-    ).equals(`[
+      `[
 {msg:{cmd:list,q:{},qent:{entity$:browser/-/foo},sys:entity,ent:{entity$:browser/-/foo},name:foo,zone:browser},apimsg:{canon:-/-/foo,aim:req,on:entity,q:{},ent:{entity$:browser/-/foo},list:entity,store:true,name:foo,zone:browser},res:{ok:true,list:[{entity$:{name:foo},id:1,x:1},{entity$:{name:foo},id:2,x:2}]}},
 {msg:{cmd:save,q:{id:3,x:3},sys:entity,ent:{entity$:browser/-/foo,id:3,x:3},name:foo,zone:browser},apimsg:{canon:-/-/foo,aim:req,on:entity,q:{id:3,x:3},ent:{entity$:browser/-/foo,id:3,x:3},save:entity,store:true,name:foo,zone:browser},res:{ok:true,item:{entity$:{name:foo},id:3,x:3}}},
 {msg:{cmd:load,q:{id:3},qent:{entity$:browser/-/foo},sys:entity,ent:{entity$:browser/-/foo},name:foo,zone:browser},apimsg:{canon:-/-/foo,aim:req,on:entity,q:{id:3},ent:{entity$:browser/-/foo},load:entity,store:true,name:foo,zone:browser},res:{ok:true,item:{entity$:{name:foo},id:3,x:3}}},
 {msg:{cmd:remove,q:{id:1},qent:{entity$:browser/-/foo},sys:entity,ent:{entity$:browser/-/foo},name:foo,zone:browser},apimsg:{canon:-/-/foo,aim:req,on:entity,q:{id:1},ent:{entity$:browser/-/foo},remove:entity,store:true,name:foo,zone:browser},res:{ok:true,item:{entity$:{name:foo},id:1,x:1}}},
-{msg:{cmd:list,q:{},qent:{entity$:browser/-/foo},sys:entity,ent:{entity$:browser/-/foo},name:foo,zone:browser},apimsg:{canon:-/-/foo,aim:req,on:entity,q:{},ent:{entity$:browser/-/foo},list:entity,store:true,name:foo,zone:browser},res:{ok:true,list:[{entity$:{name:foo},id:2,x:2},{entity$:{name:foo},id:3,x:3}]}}]`)
+{msg:{cmd:list,q:{},qent:{entity$:browser/-/foo},sys:entity,ent:{entity$:browser/-/foo},name:foo,zone:browser},apimsg:{canon:-/-/foo,aim:req,on:entity,q:{},ent:{entity$:browser/-/foo},list:entity,store:true,name:foo,zone:browser},res:{ok:true,list:[{entity$:{name:foo},id:2,x:2},{entity$:{name:foo},id:3,x:3}]}}]`,
+    )
   })
 })
 
